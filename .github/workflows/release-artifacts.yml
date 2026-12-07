@@ -83,13 +83,12 @@ jobs:
           rm -rf dist
           packaging/scripts/build-tarball.sh
           packaging/scripts/build-packages.sh
-      - name: Verify accepted reproducible DEB identity
-        run: >-
-          printf '%s  %s\n'
-          'aca54b93ecea85f8b789d5d8600b5ae1554b1513089a6778a5253fc1e11eaee4'
-          'dist/skynet-edr_0.7.0-alpha.2_amd64.deb' | sha256sum -c -
       - name: Inspect package contents
         run: packaging/scripts/inspect-artifacts.sh dist
+      # Candidates legitimately change bytes as dependencies and source change.
+      # Publication still requires the accepted identity in packaging-release.yml.
+      - name: Verify candidate artifact checksums
+        run: (cd dist && sha256sum -c checksums.txt)
       - name: Smoke DEB/tarball in clean containers and validate RPM/Arch
         run: packaging/scripts/smoke-install-artifacts.sh dist
       - name: Authoritative disposable DEB/systemd deployment gate

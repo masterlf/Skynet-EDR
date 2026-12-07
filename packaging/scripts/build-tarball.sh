@@ -50,10 +50,12 @@ install -m 0644 docs/INSTALL.md "$ROOT/docs/INSTALL.md"
 install -m 0644 docs/PACKAGING.md "$ROOT/docs/PACKAGING.md"
 install -m 0644 docs/INSTALL.md "$ROOT/README.install.md"
 install -m 0644 LICENSE "$ROOT/LICENSE"
+install -m 0644 THIRD_PARTY_NOTICES "$ROOT/THIRD_PARTY_NOTICES"
 
 (
   cd "$ROOT"
   sha256sum \
+    THIRD_PARTY_NOTICES \
     bin/skynet-edr \
     bin/skynet-edr-daemon \
     install.sh \

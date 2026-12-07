@@ -2009,15 +2009,34 @@ impl std::error::Error for DetectionRuleError {}
 ///
 /// Invalid YAML, unknown schema fields, unknown enum values, or validation failures
 /// return an error so callers can fail closed instead of silently disabling a rule.
+/// Input is limited to 64 KiB, parser resource budgets remain enabled, and parse
+/// errors never contain supplied field names or values. Merge keys and custom
+/// tags are rejected; ordinary aliases remain supported within parser budgets.
 ///
 /// # Errors
 ///
-/// Returns [`DetectionRuleError::Parse`] for malformed YAML, unknown fields, or
-/// unknown enum values. Returns [`DetectionRuleError::Validation`] for parsed
-/// rules that are structurally empty or ambiguous.
+/// Returns [`DetectionRuleError::Parse`] for malformed or oversized YAML,
+/// unsupported syntax, resource-budget exhaustion, unknown fields, or unknown
+/// enum values. Returns [`DetectionRuleError::Validation`] for parsed rules that
+/// are structurally empty or ambiguous.
 pub fn parse_detection_rule_yaml(input: &str) -> Result<DetectionRule, DetectionRuleError> {
-    let rule: DetectionRule = serde_yaml::from_str(input)
-        .map_err(|error| DetectionRuleError::Parse(error.to_string()))?;
+    const MAX_RULE_YAML_BYTES: usize = 64 * 1024;
+    if input.len() > MAX_RULE_YAML_BYTES {
+        return Err(DetectionRuleError::Parse(
+            "rule YAML exceeds 64 KiB".to_owned(),
+        ));
+    }
+    let options = serde_saphyr::options! {
+        duplicate_keys: serde_saphyr::DuplicateKeyPolicy::Error,
+        merge_keys: serde_saphyr::MergeKeyPolicy::Error,
+        reject_unsupported_tags: true,
+        with_snippet: false,
+    };
+    let rule: DetectionRule = serde_saphyr::from_str_with_options(input, options)
+        // Even snippet-free library errors can contain hostile field names/values.
+        .map_err(|_| {
+            DetectionRuleError::Parse("invalid YAML or detection rule schema".to_owned())
+        })?;
     rule.validate()?;
     Ok(rule)
 }

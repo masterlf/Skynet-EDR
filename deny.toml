@@ -11,6 +11,14 @@ allow = [
 ]
 confidence-threshold = 0.8
 
+# serde-saphyr's mandatory reader adapter uses encoding_rs. Its WHATWG tables
+# carry BSD-3-Clause in addition to MIT/Apache-2.0. Ship THIRD_PARTY_NOTICES with
+# every package; require fresh review if this dependency version changes.
+[[licenses.exceptions]]
+name = "encoding_rs"
+version = "=0.8.44"
+allow = ["BSD-3-Clause"]
+
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"

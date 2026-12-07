@@ -184,7 +184,11 @@ foreign host has proven every package manager equally.
 
 ## Reproducible release build
 
-Release builders consume `packaging/SOURCE_DATE_EPOCH`, the repository `rust-toolchain.toml` pins Rust 1.97.1, and both canonical build scripts source `packaging/scripts/reproducible-rust-env.sh`. That helper remaps the checkout and Cargo registry roots to stable virtual paths before compilation. Reproducibility claims apply only to these canonical scripts with the locked dependencies and pinned toolchain; ad-hoc `cargo build` output is not a release artifact. The release workflows fail before smoke testing when the DEB does not match the accepted SHA-256 embedded in the workflow.
+Release builders consume `packaging/SOURCE_DATE_EPOCH`, the repository `rust-toolchain.toml` pins Rust 1.97.1, and both canonical build scripts source `packaging/scripts/reproducible-rust-env.sh`. That helper remaps the checkout and Cargo registry roots to stable virtual paths before compilation. Reproducibility claims apply only to these canonical scripts with the locked dependencies and pinned toolchain; ad-hoc `cargo build` output is not a release artifact.
+
+The read-only `release-artifacts.yml` workflow builds candidates from PRs, main, or a requested ref. It inspects their contents, records candidate checksums, and verifies that the same bytes pass the installation, deployment, and browser gates before upload. This proves candidate integrity through the gates, not independent rebuild reproducibility or identity with an earlier release. Candidate artifacts are not published releases, even when their embedded version still matches the current release.
+
+The publication workflow, `packaging-release.yml`, still fails before smoke testing unless the DEB matches the accepted SHA-256 embedded in that workflow. Dependency changes must not replace an existing release under its old version: prepare a new version, independently verify its reproducible artifact identity, and update the publication pin as part of the next release review.
 
 ## Maintainer script rules
 

@@ -139,13 +139,23 @@ class ExactArtifactBrowserGateTests(unittest.TestCase):
             with self.subTest(workflow=workflow.name):
                 self.assertIn("https://github.com/NousResearch/hermes-agent.git", text)
                 self.assertIn(PIN, text)
-                self.assertIn("aca54b93ecea85f8b789d5d8600b5ae1554b1513089a6778a5253fc1e11eaee4", text)
-                self.assertLess(text.index("Verify accepted reproducible DEB identity"), text.index("exact-artifact-browser-gate.sh"))
                 self.assertLess(text.index("Prepare frozen Hermes and browser dependencies before artifact build"), text.index("packaging/scripts/build-tarball.sh"))
                 self.assertGreaterEqual(text.count("sha256sum -c checksums.txt"), 5)
                 self.assertLess(text.index("exact-artifact-browser-gate.sh"), text.index("actions/upload-artifact@"))
         release = WORKFLOWS[0].read_text(encoding="utf-8")
+        self.assertIn("aca54b93ecea85f8b789d5d8600b5ae1554b1513089a6778a5253fc1e11eaee4", release)
+        self.assertLess(release.index("Verify accepted reproducible DEB identity"), release.index("exact-artifact-browser-gate.sh"))
         self.assertLess(release.index("exact-artifact-browser-gate.sh"), release.index("gh release create"))
+
+    def test_candidate_workflow_checks_new_bytes_without_publishing_old_version(self) -> None:
+        candidate = WORKFLOWS[1].read_text(encoding="utf-8")
+        self.assertNotIn("aca54b93ecea85f8b789d5d8600b5ae1554b1513089a6778a5253fc1e11eaee4", candidate)
+        self.assertIn("contents: read", candidate)
+        self.assertNotIn("gh release", candidate)
+        verify = candidate.index("Verify candidate artifact checksums")
+        self.assertLess(candidate.index("packaging/scripts/inspect-artifacts.sh dist"), verify)
+        self.assertLess(verify, candidate.index("packaging/scripts/smoke-install-artifacts.sh dist"))
+        self.assertIn("sha256sum -c checksums.txt", candidate[verify:candidate.index("packaging/scripts/smoke-install-artifacts.sh dist")])
 
     def test_gate_has_no_post_build_dependency_install_and_browser_lock_is_frozen(self) -> None:
         gate = GATE.read_text(encoding="utf-8")

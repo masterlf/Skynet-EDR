@@ -2,6 +2,24 @@
 
 This document distinguishes shipped deterministic rules from roadmap candidates. Implemented rules are intentionally simple, high-signal, and passive-safe: they create explainable matches from redacted canonical events but do not block, pause, or mutate runtime behavior by themselves.
 
+## YAML rule input
+
+The core `parse_detection_rule_yaml` API accepts one detection-rule document of
+at most 64 KiB of UTF-8 input, including comments. It uses maintained
+`serde-saphyr` with only deserialization enabled, replacing the deprecated
+`serde_yaml` and its unmaintained `unsafe-libyaml` dependency. File includes,
+property interpolation, and other optional extensions are not enabled.
+
+Unknown fields and enum values, duplicate keys, merge keys (`<<`), custom tags,
+multiple documents, and malformed input fail closed. Quoted and multiline
+strings and ordinary aliases remain supported within the parser's default
+depth, event, scalar, anchor, and alias-replay budgets. The size check runs
+before parsing; it does not bound memory used by callers to obtain the string.
+Parse diagnostics contain only fixed messages, never input snippets, field
+names, or supplied values. Schema validation still reports fixed actionable
+messages for empty required fields. This API does not activate new runtime
+detection coverage.
+
 ## Severity model
 
 - **Critical:** likely secret exfiltration or malicious runtime persistence.

@@ -56,6 +56,7 @@ reject_cache_files "$DIST_DIR/inspection/tarball.txt"
 grep_listing "$DIST_DIR/inspection/tarball.txt" '/bin/skynet-edr$'
 grep_listing "$DIST_DIR/inspection/tarball.txt" '/bin/skynet-edr-daemon$'
 grep_listing "$DIST_DIR/inspection/tarball.txt" '/SHA256SUMS$'
+grep_listing "$DIST_DIR/inspection/tarball.txt" '/THIRD_PARTY_NOTICES$'
 grep_listing "$DIST_DIR/inspection/tarball.txt" '/skynet-edr-install-hermes-plugin.sh$'
 grep_listing "$DIST_DIR/inspection/tarball.txt" '/skynet-edr-hermes-enroll.py$'
 grep_listing "$DIST_DIR/inspection/tarball.txt" '/skynet-edr-hermes-enrollment-adapter.py$'
@@ -88,6 +89,7 @@ grep_listing "$DIST_DIR/inspection/deb.txt" './usr/bin/skynet-edr-install-hermes
 grep_listing "$DIST_DIR/inspection/deb.txt" './usr/bin/skynet-edr-hermes-enroll$'
 grep_listing "$DIST_DIR/inspection/deb.txt" './usr/libexec/skynet-edr/hermes-enrollment-adapter.py$'
 grep_listing "$DIST_DIR/inspection/deb.txt" './usr/libexec/skynet-edr/deploy-verify$'
+grep_listing "$DIST_DIR/inspection/deb.txt" './usr/share/licenses/skynet-edr/THIRD_PARTY_NOTICES$'
 grep_listing "$DIST_DIR/inspection/deb.txt" './usr/share/skynet-edr/hermes-plugin/manifest.json$'
 grep_listing "$DIST_DIR/inspection/deb.txt" './usr/share/skynet-edr/hermes-plugin/skynet-edr/__init__.py$'
 grep_listing "$DIST_DIR/inspection/deb.txt" './usr/share/skynet-edr/hermes-plugin/skynet-edr/plugin.yaml$'
@@ -110,6 +112,7 @@ if [ "$rpm_version" != "$deb_rpm_version-1" ]; then
 fi
 reject_cache_files "$DIST_DIR/inspection/rpm.txt"
 grep_listing "$DIST_DIR/inspection/rpm.txt" '^/usr/bin/skynet-edr$'
+grep_listing "$DIST_DIR/inspection/rpm.txt" '^/usr/share/licenses/skynet-edr/THIRD_PARTY_NOTICES$'
 grep_listing "$DIST_DIR/inspection/rpm.txt" '^/usr/bin/skynet-edr-daemon$'
 grep_listing "$DIST_DIR/inspection/rpm.txt" '^/etc/skynet-edr/config.toml$'
 grep_listing "$DIST_DIR/inspection/rpm.txt" '^/usr/lib/systemd/system/skynet-edr.service$'
@@ -136,6 +139,7 @@ if [ "$arch_pkgver" != "$arch_version-1" ]; then
 fi
 reject_cache_files "$DIST_DIR/inspection/archlinux.txt"
 grep_listing "$DIST_DIR/inspection/archlinux.txt" '^usr/bin/skynet-edr$'
+grep_listing "$DIST_DIR/inspection/archlinux.txt" '^usr/share/licenses/skynet-edr/THIRD_PARTY_NOTICES$'
 grep_listing "$DIST_DIR/inspection/archlinux.txt" '^usr/bin/skynet-edr-daemon$'
 grep_listing "$DIST_DIR/inspection/archlinux.txt" '^etc/skynet-edr/config.toml$'
 grep_listing "$DIST_DIR/inspection/archlinux.txt" '^usr/lib/systemd/system/skynet-edr.service$'
