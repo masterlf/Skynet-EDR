@@ -108,6 +108,8 @@ contents:
     dst: /usr/share/doc/skynet-edr/PACKAGING.md
   - src: ./LICENSE
     dst: /usr/share/licenses/skynet-edr/LICENSE
+  - src: ./THIRD_PARTY_NOTICES
+    dst: /usr/share/licenses/skynet-edr/THIRD_PARTY_NOTICES
   - dst: /var/lib/skynet-edr
     type: dir
     file_info:

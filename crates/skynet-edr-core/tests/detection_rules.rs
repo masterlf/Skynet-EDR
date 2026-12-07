@@ -130,3 +130,93 @@ actions: [alert]
 
     assert!(matches!(err, DetectionRuleError::Parse(_)));
 }
+
+#[test]
+fn parse_errors_do_not_echo_sensitive_input() {
+    let placeholder = "FAKE_SENSITIVE_RULE_VALUE_DO_NOT_LOG";
+    for yaml in [
+        VALID_RULE.replace("severity: high", &format!("severity: {placeholder}")),
+        format!("{VALID_RULE}\n{placeholder}: true\n"),
+        format!("name: [{placeholder}"),
+    ] {
+        let err = parse_detection_rule_yaml(&yaml).expect_err("invalid rule rejected");
+        assert!(matches!(err, DetectionRuleError::Parse(_)));
+        assert!(!err.to_string().contains(placeholder));
+        assert!(!format!("{err:?}").contains(placeholder));
+    }
+}
+
+#[test]
+fn limits_rule_input_bytes_before_parsing() {
+    // Include comments in the byte budget; they still cost scanner resources.
+    let mut yaml = format!("{VALID_RULE}\n#");
+    yaml.push_str(&"x".repeat(65_536 - yaml.len()));
+    parse_detection_rule_yaml(&yaml).expect("rule at the 64 KiB limit parses");
+    yaml.push('x');
+    assert!(matches!(
+        parse_detection_rule_yaml(&yaml),
+        Err(DetectionRuleError::Parse(_))
+    ));
+}
+
+#[test]
+fn rejects_ambiguous_documents_and_duplicate_fields() {
+    for yaml in [
+        format!("{VALID_RULE}\n---\n{VALID_RULE}"),
+        format!("{VALID_RULE}\nseverity: low\n"),
+        VALID_RULE.replace("contains: shell", "contains: shell\n    contains: other"),
+        format!("{VALID_RULE}\n<<: {{severity: low}}\n"),
+    ] {
+        assert!(matches!(
+            parse_detection_rule_yaml(&yaml),
+            Err(DetectionRuleError::Parse(_))
+        ));
+    }
+}
+
+#[test]
+fn preserves_quoted_multiline_and_alias_values() {
+    let yaml = VALID_RULE
+        .replace("contains: shell", "contains: &match 'shell: # literal'")
+        .replace("contains: example.invalid", "contains: *match")
+        .replace(
+            "description: Detects a tool chain that combines shell execution with outbound traffic.",
+            "description: |\n  first line\n  second line",
+        );
+    let rule = parse_detection_rule_yaml(&yaml).expect("ordinary YAML syntax parses");
+    assert_eq!(rule.conditions[0].contains, "shell: # literal");
+    assert_eq!(rule.conditions[1].contains, "shell: # literal");
+    assert_eq!(
+        rule.description.as_deref(),
+        Some("first line\nsecond line\n")
+    );
+}
+
+#[test]
+fn rejects_extensions_and_recursive_or_deeply_nested_input() {
+    for yaml in [
+        VALID_RULE.replace("name: MCP", "name: !include MCP"),
+        VALID_RULE.replace("name: MCP", "name: !custom MCP"),
+        "id: recursive\nname: Recursive\nseverity: high\nsource_kinds: [process]\nconditions: &recursive [*recursive]\nactions: [alert]".to_owned(),
+        format!("conditions: {}0{}", "[".repeat(256), "]".repeat(256)),
+    ] {
+        assert!(matches!(
+            parse_detection_rule_yaml(&yaml),
+            Err(DetectionRuleError::Parse(_))
+        ));
+    }
+}
+
+#[test]
+fn rejects_alias_expansion_that_exceeds_parser_budget() {
+    let yaml = format!(
+        "id: aliases\nname: Aliases\nseverity: high\nsource_kinds: [process]\n\
+         conditions:\n  - &condition {{field: attributes.tool_name, contains: shell}}\n\
+         {}actions: [alert]\n",
+        "  - *condition\n".repeat(128),
+    );
+    assert!(matches!(
+        parse_detection_rule_yaml(&yaml),
+        Err(DetectionRuleError::Parse(_))
+    ));
+}

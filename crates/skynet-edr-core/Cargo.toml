@@ -8,10 +8,12 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-rusqlite = { version = "0.40", features = ["bundled"] }
+rusqlite = { version = "0.41.1", features = ["bundled"] }
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-serde_yaml = "0.9"
+serde_json = "1.0.157"
+# Maintained Rust parser replaces deprecated serde_yaml/unsafe-libyaml.
+# No serialization, include/file access, property interpolation, or comment capture.
+serde-saphyr = { version = "2.2", default-features = false, features = ["deserialize"] }
 # SHA-256 gives stable non-reversible pseudonyms for invalid legacy EventId values.
 sha2 = "0.11"
 

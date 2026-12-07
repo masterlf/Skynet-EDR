@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Upgraded bundled SQLite through rusqlite 0.41.1 / libsqlite3-sys 0.39.1 to address RUSTSEC-2026-0459; no storage schema migration is required.
+- Required serde_json 1.0.157 or newer to address RawValue validation and stack-exhaustion advisories RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+- Replaced deprecated serde_yaml and unmaintained unsafe-libyaml (RUSTSEC-2024-0449) with serde-saphyr deserialization, retaining strict rule validation and adding bounded input and redacted parse errors.
+- Allowed candidate package CI to validate changed dependencies while retaining the accepted DEB identity check in the publication workflow. Existing published artifacts are unchanged; distributing these fixes requires a new release.
+
 ## 0.7.0-alpha.2 - 2026-08-16
 
 - Added one fixed Hermes tool for the existing `EDR-MALWARE-001` rule; it accepts only the `malware-marker` enum, performs no arbitrary or external I/O, emits one canonical event through the existing local telemetry transport, and returns only a fixed redacted status.
